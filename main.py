@@ -1,9 +1,9 @@
 import sys
 import os
+from zipfile import ZipFile
 import getpass
 import paramiko
 from scp import SCPClient
-from zipfile import ZipFile
 
 # Parse Artist and Album
 filepath = sys.argv[1]
@@ -47,19 +47,3 @@ scp = SCPClient(ssh.get_transport())
 scp.put(artist, recursive=True, remote_path="/home/raspberry/music/artists/")
 
 scp.close
-
-
-# Filename has pattern
-# Artist - Album.zip
-# 
-# Take Artist and Album and make folder in music-host:~/music/artist/artist/album
-
-# cd ~/Downloads
-# 
-# scp 1
-# 
-# unzip filename
-# 
-# 
-# 
-# cd -
