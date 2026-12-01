@@ -1,7 +1,6 @@
 import sys
 import os
 import shutil
-# pip required
 from dotenv import load_dotenv
 from zipfile import ZipFile
 import getpass
