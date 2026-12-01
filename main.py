@@ -1,5 +1,8 @@
 import sys
 import os
+import shutil
+# pip required
+from dotenv import load_dotenv
 from zipfile import ZipFile
 import getpass
 import paramiko
@@ -14,36 +17,49 @@ if '/' in filepath:
 else:
     filename = filepath
 
-print("Filename is:\n",filename)
+print("Filename is: ",filename)
 
 artist = filename.split(' - ')[0]
-print(artist)
+print("Arist: ", artist)
 
 album  = filename.split(' - ')[1].split('.zip')[0]
-print(album)
+print("Album: ", album)
 
+# Make file in source directory (temporary)
 os.makedirs(artist+ "/" + album)
 
 with ZipFile(filepath) as z:
     z.extractall(artist + "/" + album)
 
+# Get server address and user from .env
+load_dotenv()
+IP=(os.getenv('IP'))
+USER=(os.getenv('SRV_USER'))
+
+if IP == None or USER == None:
+    IP = input("Write your server address: ")
+    USER = input("Write your server username: ")
+    with open(".env", "w", encoding="utf-8") as f:
+        f.write(f"IP={IP}\n")
+        f.write(f"SRV_USER={USER}\n")
+#
 # Source - https://stackoverflow.com/a/3586168
 # Posted by shahjapan, modified by community. See post 'Timeline' for change history
 # Retrieved 2026-11-28, License - CC BY-SA 4.0
-
-# host = input("Enter hostname: ")
-# user = input("Enter username: ")
 passwd = getpass.getpass(prompt='Password: ')
-
-
 ssh = paramiko.SSHClient()
-
 ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
 
-ssh.connect('192.168.8.138', username="raspberry", password=passwd)
+# TODO Make this an environmental variable
+# If it is blank, the user will input it on runtime.
+ssh.connect(IP, username=USER, password=passwd)
 # ssh_stdin, ssh_stdout, ssh_stderr = ssh.exec_command('touch ~/test')
 
 scp = SCPClient(ssh.get_transport())
-scp.put(artist, recursive=True, remote_path="/home/raspberry/music/artists/")
+# TODO make this definable
+scp.put(artist, recursive=True, remote_path=REM_PATH)
 
 scp.close
+
+# delete leftover Folder
+shutil.rmtree(artist)
