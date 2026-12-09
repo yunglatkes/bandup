@@ -1,10 +1,10 @@
 import sys
 import os
 import shutil
-# Install with pip (?)
-from dotenv import load_dotenv
 from zipfile import ZipFile
 import getpass
+
+from dotenv import load_dotenv
 import paramiko
 from scp import SCPClient
 
@@ -58,9 +58,6 @@ def scp_dir(artist, album):
             f.write(f"IP={IP}\n")
             f.write(f"SRV_USER={USER}\n")
 
-    # Source - https://stackoverflow.com/a/3586168
-    # Posted by shahjapan, modified by community. See post 'Timeline' for change history
-    # Retrieved 2026-11-28, License - CC BY-SA 4.0
     passwd = getpass.getpass(prompt='Password: ')
     ssh = paramiko.SSHClient()
     ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
@@ -72,11 +69,14 @@ def scp_dir(artist, album):
     scp = SCPClient(ssh.get_transport())
     scp.put(artist, recursive=True, remote_path=PATH)
 
-    scp.close
+    scp.close()
 
     # delete leftover directory
     shutil.rmtree(artist)
 
-if __name__ == "__main__":
+def main():
     album, artist = arg_to_path()
     scp_dir(artist, album)
+
+if __name__ == "__main__":
+    main()
